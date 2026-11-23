@@ -55,6 +55,7 @@ def simulate(T, rho, rule, term):
     P = np.zeros(K)
     Pmin = np.zeros(K)
     first_neg = np.full(K, H, np.int16)
+    traj = np.zeros((H, 5))                                     # quantiles of pool balance / credits issued, by year
     C = np.zeros((K, M))                                        # own contributions (net of releases)
     Kp = np.zeros((K, M))                                       # pool draws caused by the project
     Rep = np.zeros((K, M))
@@ -111,6 +112,7 @@ def simulate(T, rho, rule, term):
             else:
                 P -= buf.sum(1); buf[:] = 0.0
         Pmin = np.minimum(Pmin, P)
+        traj[t] = np.quantile(P / np.maximum(issued, 1e-12), [0.05, 0.25, 0.5, 0.75, 0.95])
         neg = (P < 0) & (first_neg == H)
         first_neg[neg] = t
     if rule != "CARB" and end < H:                              # losses after the end of coverage
@@ -123,7 +125,7 @@ def simulate(T, rho, rule, term):
                 shortfall=float(np.median(np.maximum(-Pmin, 0) / np.maximum(issued, 1e-12))),
                 shortfall95=float(np.quantile(np.maximum(-Pmin, 0) / np.maximum(issued, 1e-12), 0.95)),
                 reversed_=float(rev.mean()), depleted=float(depleted.sum() / max(rev.sum(), 1)),
-                uncovered=float(np.mean(uncovered / np.maximum(issued, 1e-12))), first_neg=first_neg)
+                uncovered=float(np.mean(uncovered / np.maximum(issued, 1e-12))), first_neg=first_neg, traj=traj)
 
 
 def main():
@@ -162,6 +164,7 @@ def main():
                          f"{fr05:11.3f} {fr10:6.3f}")
                 key = f"{tag}|{pn}|{rn}|{term}"
                 save[key + "|first_neg"] = r["first_neg"]
+                save[key + "|traj"] = r["traj"]
                 save[key + "|scal"] = np.array([r[k] for k in ("exhaust", "exhaust_cov", "year", "shortfall", "shortfall95",
                                                                "reversed_", "depleted", "uncovered")] + [fr05, fr10])
                 print(L[-1], flush=True)

@@ -100,7 +100,7 @@ Run the scripts from `analysis/` in the order below (`python -X utf8 <script>`; 
 6. **Registry protocols**: 19_project_scale.R, 36_g10_protocol.R, 99 -> 121 -> 93 -> 102, 138, fig_results_compute. 99 and 121 use the pilot cells of 88 and run after the hazard stage; 93 reads the NFHL ratings of 121.
 7. **Validation**: 35, 80 -> 80b_au_undercoverage, 110, 111, 98, 101, 136.
 8. **Applications**: 103, 107, 116 -> 117 -> 118, 119 -> 120.
-9. **Figures**: fig_results_a to fig_results_f, fig_global_maps, 39b_bridge_en; fig_numbers prints the numbers quoted in the figure captions and text. `fig_style.py` and `fig_ms_style.py` hold the shared figure styles.
+9. **Figures**: `fig_ms_1.py` to `fig_ms_5.py` draw Figs. 1-5 of the article and `fig_ed_1.py` to `fig_ed_12.py` the Extended Data and Supplementary figures (written as `Fig<n>` and `ED_Fig<n>` to `out/fig_ms/`, PDF and PNG at 600 or 1,200 dpi; `ED_Fig12`, `5`, `9`, `8`, `7`, `2`, `3`, `4`, `6` and `1` are Extended Data Figs. 1-10 of the article in that order, and `ED_Fig10` and `ED_Fig11` are Supplementary Figs. 1 and 2); `fig_ed_2.py` to `fig_ed_4.py` import map and bar helpers from `fig_ed_1.py` and `fig_ed_2.py`, and `fig_ed_11.py` uses `fig_retro_maps.py`. They read the arrays and summaries of the stages above. The earlier figure scripts fig_results_a to fig_results_f, fig_global_maps and 39b_bridge_en are kept; `fig_results_compute.py` writes `out/wu/fig_results.npz`, which `fig_ed_6.py`, `fig_ed_8.py` and `fig_ed_9.py` read. fig_numbers prints the numbers quoted in the figure captions and text. `fig_style.py` and `fig_ms_style.py` hold the shared figure styles.
 
 Drivers:
 
