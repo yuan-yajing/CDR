@@ -1,0 +1,4 @@
+# R 4.6.1; packages loaded by the R scripts (versions used for the paper)
+INLA 26.8.7      # 91_inla_fit.R, 104_cox_boot.R, 105_cox_fit.R; install from https://www.r-inla.org
+fmesher 0.8.0    # SPDE meshes for INLA (same scripts)
+# 19_project_scale.R, 36_g10_protocol.R and 57a_export_carb.R use base R only.

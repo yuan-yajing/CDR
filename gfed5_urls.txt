@@ -1,0 +1,5 @@
+https://zenodo.org/api/records/7668424/files/BurnableArea_preMOD.nc/content BurnableArea_preMOD.nc
+https://zenodo.org/api/records/7668424/files/readme.html/content readme.html
+https://zenodo.org/api/records/7668424/files/BurnableArea.nc/content BurnableArea.nc
+https://zenodo.org/api/records/7668424/files/readme.pdf/content readme.pdf
+https://zenodo.org/api/records/7668424/files/BA.zip/content BA.zip

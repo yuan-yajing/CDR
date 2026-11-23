@@ -1,0 +1,23 @@
+# Python 3.12; versions used for the paper
+cdsapi==0.7.7
+cftime==1.6.6.1
+earthengine-api==1.7.50
+eccodes==2.50.0
+gcsfs==2026.10.1
+google-auth==2.62.0
+matplotlib==3.11.2
+netCDF4==1.7.5
+numpy==2.5.4
+openpyxl==3.1.5  # pandas.read_excel in 138a_carb_29_projects.py
+osqp==1.1.3
+pandas==3.0.6
+pillow==13.0.0
+psutil==7.2.2
+pyogrio==0.13.0
+rasterio==1.5.2
+requests==2.34.2
+scikit-learn==1.9.1
+scipy==1.18.1
+shapely==2.2.0
+xarray==2026.9.0
+zarr==3.4.1
