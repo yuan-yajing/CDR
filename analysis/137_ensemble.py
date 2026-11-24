@@ -3,7 +3,7 @@
 Each member draws, independently,
   dependence      t-copula nu from the year-bootstrap distribution of script 130 (Gaussian when the bootstrap
                   picks nu = inf), the correlation parameters fitted for that nu;
-  persistence     phi = 0 (main engine; persistent shocks are reported separately as sensitivity cases);
+  persistence     phi from the posterior of script 140 (year-by-year engine with persistent shocks, script 130b);
   climate response sigma_fire ~ U(0.19, 0.53) and sigma_other ~ U(0.23, 0.46) (the across-model ranges of
                   scripts 86 and 87 over regions), and the SSP3-7.0 multipliers of the pilot;
   costs           unit costs ~ U(IPCC AR6 range) for afforestation (lower end 5), soil carbon (negative costs
@@ -52,7 +52,12 @@ def init():
     xy = np.c_[md.c["lat"], md.c["lon"] * np.cos(np.deg2rad(md.c["lat"]))]
     _, lab = kmeans2(xy, 12, minit="++", seed=96)
     z = np.load("out/wu/tail_dependence_pilot.npz")
-    _G.update(m90=m90, m112=m112, m131=m131, m130=m130, md=md, D=D, lab=lab, z=z)
+    m130b = _load("m130b", "130b_persistence_tables.py")
+    zt = np.load(m130b.OUT)
+    zp = np.load("out/wu/phi_posterior.npz")
+    post = zp[str(zp["main"]) + "|post"]
+    _G.update(m90=m90, m112=m112, m131=m131, m130=m130, m130b=m130b, md=md, D=D, lab=lab, z=z, zt=zt,
+              phis=zp["phis"], post=post)
 
 
 def member(k):
@@ -67,8 +72,15 @@ def member(k):
     cost = {key: rng.uniform(*r) for key, r in RANGES.items()}
     capmul = float(np.exp(rng.uniform(np.log(0.5), np.log(2.0))))
     gam = rng.uniform(1.2, 2.0)
+    # persistence from the posterior of script 140 (grid value plus a uniform jitter within its cell)
+    phi = float(np.clip(rng.choice(g["phis"], p=g["post"]) + rng.uniform(-0.025, 0.025), 0.0, 0.95))
     md.sig_f, md.sig_o = sf, so
-    T = m131.year_by_year(md, g["D"], nu, par, True, K=KM, seed=20_000 + k)
+    if phi < 0.025:
+        phi = 0.0
+        T = m131.year_by_year(md, g["D"], nu, par, True, K=KM, seed=20_000 + k)
+    else:
+        T = m131.year_by_year_persistent(md, g["D"], nu, par, True, phi, g["m130b"].table(g["zt"], nu, phi),
+                                         K=KM, seed=20_000 + k)
     H = m90.H
     hit = T < H
     Lc = np.where(hit, md.dl[np.minimum(T, H - 1)], 0.0)
@@ -82,7 +94,7 @@ def member(k):
     tot, totk = Lc.sum(1), Lk.sum(1)
     full, fullk = md.M * md.binf, md.M * (1 - np.exp(-100 / 28.0))
     Dv = full - tot
-    out = dict(nu=nu, sf=sf, so=so, gamma=gam, capmul=capmul, **{f"c_{key}": v for key, v in cost.items()},
+    out = dict(nu=nu, phi=phi, sf=sf, so=so, gamma=gam, capmul=capmul, **{f"c_{key}": v for key, v in cost.items()},
                sd_ratio=tot.std() / Li.std(), EL=tot.mean() / full, ELk=totk.mean() / fullk,
                buf05=np.quantile(tot, 0.95) / full, buf10=np.quantile(tot, 0.90) / full,
                bufk05=np.quantile(totk, 0.95) / fullk, bufk10=np.quantile(totk, 0.90) / fullk,
@@ -114,7 +126,7 @@ def main(n):
         L.append(f"  {k:22s} {q(arr[k])}")
     d = arr["share_forest_norisk"] - arr["share_forest_risk"]
     L.append(f"  afforestation share falls with reversal risk in {np.mean(d > 0):.0%} of members; median fall {np.nanmedian(d):.3f}")
-    for k in ("nu", "sf", "so", "gamma", "capmul", "c_forest", "c_beccs", "c_daccs", "c_biochar"):
+    for k in ("nu", "phi", "sf", "so", "gamma", "capmul", "c_forest", "c_beccs", "c_daccs", "c_biochar"):
         ok = np.isfinite(arr[k]) & np.isfinite(arr["share_forest_risk"])
         x = np.where(np.isinf(arr[k]), 100.0, arr[k])[ok]
         from scipy.stats import spearmanr

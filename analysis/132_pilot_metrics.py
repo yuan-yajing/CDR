@@ -27,7 +27,10 @@ def _load(name, path):
 
 SUMMARY = "out/summary_132.txt"
 OUT = "out/wu/pilot_metrics.npz"
-TAGS = ("indep", "t_phi0", "g_phi0", "t_phi0_nosig", "g_phi0_nosig", "g_phi0_single", "g_phi09", "g_phi1", "t_phi1")
+TAGS = ("indep", "t_phi0", "g_phi0", "t_phi0_nosig", "g_phi0_nosig", "g_phi0_single", "g_phi09", "g_phi1", "t_phi1",
+        "t_phi0.3_ann", "t_phi0.5_ann", "t_phi0.7_ann", "t_phi0.8_ann", "t_phi0.9_ann", "t_phi0.95_ann", "g_phi0.9_ann",
+        "t_post")
+NO_OPT = {"g_phi0_single", "t_phi0.3_ann", "t_phi0.5_ann", "t_phi0.7_ann", "t_phi0.8_ann", "t_phi0.95_ann"}   # metrics only
 CGRID = np.array([0.005, 0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.15, 0.20, 0.30, 0.50])
 BETAS = (0.90, 0.95, 0.99)
 
@@ -95,7 +98,7 @@ def main(tags):
         save[f"{tag}_Lc_total"] = Lc.sum(1).astype(np.float32)
         save[f"{tag}_Lk_total"] = Lk.sum(1).astype(np.float32)
         # optima (skip for the check configuration)
-        if tag != "g_phi0_single":
+        if tag not in NO_OPT:
             o2, _ = m90.optimise(md, Lc, m90.COST_IPCC, True)
             o6 = m112.solve(md, Lc, m112.COST_IPCC, labels=lab)
             o6n = m112.solve(md, Lc, m112.COST_IPCC, labels=lab, risk=False)

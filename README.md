@@ -94,9 +94,9 @@ Run the scripts from `analysis/` in the order below (`python -X utf8 <script>`; 
 
 1. **Data preparation**: 54 (Earth Engine export/download, `WU_DOMAIN=conus` or `global`), 58 (`fetch`, `export_tc`, `aggregate`, `export_other`, `merge`), 62, 89, 113 (with `gfc_fire_other_worker.py`), 73, 74, 57a_export_carb.R, 34, 49, 63, 77, 119a, 120a, 64 -> 65 -> 72, 91_inla_prepare, 106, 84, 53, 133a -> 133b, 138a.
 2. **Hazard**: 78, 82, 52, 85, 87, 86, 68 -> 76 -> 117a, 105_cox_prepare -> 105_cox_fit.R -> 105_cox_pilot -> 105b_cox_floor, 95, 55 (`WU_DOMAIN=global`, argument `gfw`) -> 55b_wu_replica_stats.
-3. **Dependence**: 59, 60, 67, 70, 91_inla_fit.R -> 92, 94, 109, 61, 115a, 115b, 83, 81, 79 -> 79b, 130, 133c, 134.
+3. **Dependence**: 59, 60, 67, 70, 91_inla_fit.R -> 92, 94, 109, 61, 115a, 115b, 83, 81, 79 -> 79b, 130 -> 130b (threshold calibration for persistent shocks) -> 140 `like` (posterior of the persistence phi), 133c, 134.
 4. **Loss distribution**: 28 (with `psi_feedback.py`), 66 (executes parts of 24, 28 and 31), 69, 88.
-5. **Optimisation and uncertainty**: 96, 90, 100, 112, 114, 122, 97, 104_uncertainty_bootstrap (with 104_cox_boot.R), 108, then 131 -> 132, 135, 137.
+5. **Optimisation and uncertainty**: 96, 90, 100, 112, 114, 122, 97, 104_uncertainty_bootstrap (with 104_cox_boot.R), 108, then 131 -> 140 `mix` (posterior-predictive scenario set) -> 132, 135, 137 (phi drawn from the posterior of 140).
 6. **Registry protocols**: 19_project_scale.R, 36_g10_protocol.R, 99 -> 121 -> 93 -> 102, 138, fig_results_compute. 99 and 121 use the pilot cells of 88 and run after the hazard stage; 93 reads the NFHL ratings of 121.
 7. **Validation**: 35, 80 -> 80b_au_undercoverage, 110, 111, 98, 101, 136.
 8. **Applications**: 103, 107, 116 -> 117 -> 118, 119 -> 120.
@@ -107,7 +107,7 @@ Drivers:
 - `run_58_global.sh`: global Earth Engine export of the "other" group, merge (58) and the random-forest replica (55 `gfw`). Requires `EE_PROJECT`.
 - `run_cox_rerun.sh`: reruns the scripts that depend on the pilot hazard (90, 93, 97, 98, 100, 102, fig_results_compute, 103, 104 with 200 replicates) with `PILOT_HAZARD=cox_floor`; `run_cox_rerun.ps1` is the PowerShell variant used for the earlier `PILOT_HAZARD=cox` run (90, 93, 97, 98, 100, 101, 102, fig_results_compute, 103). `PILOT_HAZARD` selects `cox_floor` (default in 90), `cox_halffloor`, `cox` or `shrunk`.
 - `run_116.sh`, `run_117.sh` (waits for `fetch_luh2_aim.sh`, logged to `out/log_fetch_aim.txt`, then runs 117a and 117), `run_122.sh`.
-- `run_r1.sh`: the analyses that follow the tail-dependence fit 130 (131 with all engine configurations, 132, 135, 138, 137 with 96 members).
+- `run_r1.sh`: the analyses that follow the tail-dependence fit 130 (130b, 140 `like`, 131 with all engine configurations including the persistent year-by-year nodes, 140 `mix`, 132, 135, 138, 137 with 96 members).
 
 All drivers take the interpreter from the `PY` environment variable (default `python`).
 

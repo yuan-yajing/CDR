@@ -28,7 +28,7 @@ MEAS = [("forest", "Afforestation"), ("soil", "Soil carbon"), ("biochar", "Bioch
 PAR = [("c_forest", "Afforestation cost"), ("c_beccs", "BECCS cost"), ("c_daccs", "DACCS cost"), ("c_biochar", "Biochar cost"),
        ("c_wood", "Wood-products cost"), ("c_soil", "Soil-carbon cost"), ("capmul", "Durable-measure capacity"),
        ("gamma", "Cost convexity $\\gamma$"), ("sf", "Shared fire response $\\sigma$"), ("so", "Shared other response $\\sigma$"),
-       ("nu", "Copula degrees of freedom")]
+       ("nu", "Copula degrees of freedom"), ("phi", "Persistence $\phi$")]
 
 
 def main():

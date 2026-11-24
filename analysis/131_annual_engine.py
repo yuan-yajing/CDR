@@ -11,10 +11,13 @@ multipliers of script 90). With independent years each cell's reversal-time dist
 that of the hazard model, whatever the copula across cells. Reversal time = first event of either mechanism
 (cross-mechanism correlation 0). (R, nu) are the pairwise-composite-likelihood estimates of script 130.
 
-Persistent shocks (phi = 0.9, 1) cannot be simulated year by year without distorting the margins, so they use
-the single-draw construction of the plan: one latent draw per scenario with the horizon-scale correlation
-rho_H = rho_sigma + (1 - rho_sigma) g(rho_a; phi) (scripts 83, 88), Gaussian, or t with nu of script 130 for phi = 1.
-The single-draw construction is also run at phi = 0 as a check against the year-by-year engine.
+Persistent shocks (phi > 0): year by year with AR(1) persistence of Z_t and of the Gaussian driver of W_t, and the
+annual thresholds inflated by the ratio calibrated in script 130b so that the reversal-time margins stay those of
+the hazard model (configurations *_ann; the nodes of the posterior of phi, script 140).
+The limit phi = 1 uses the single-draw construction of the plan: one latent draw per scenario with the
+horizon-scale correlation rho_H = rho_sigma + (1 - rho_sigma) g(rho_a; phi) (scripts 83, 88), Gaussian, or t with
+nu of script 130. The single-draw construction is also run at phi = 0 and 0.9 as a check against the year-by-year
+engine.
 
 Outputs: out/wu/engine_<tag>.npz with T (K x M, int16; H = no reversal) and the configuration.
 Usage: python 131_annual_engine.py [tag ...]
@@ -66,6 +69,38 @@ def year_by_year(md, D, nu, par, use_sigma, K=K, seed=SEED):
             Z = (Lc @ rng.standard_normal((M, K))).T
             U = stdtr(nu, Z / np.sqrt(rng.chisquare(nu, K) / nu)[:, None]) if np.isfinite(nu) else ndtr(Z)
             ev = alive & (U > np.exp(-mult[:, None] * dH[t][None, :]))
+            T[ev & (T > t)] = t
+            alive &= ~ev
+    return T
+
+
+def year_by_year_persistent(md, D, nu, par, use_sigma, phi, ratio, K=K, seed=SEED):
+    """Year-by-year engine with AR(1) persistence phi of the annual latent field Z_t and of the Gaussian driver G_t
+    of the mixing variable W_t (script 130b); thresholds inflated by the calibrated ratio so that the reversal-time
+    distribution of every cell stays that of the hazard model given the shared multiplier."""
+    m130b = _load("m130b", "130b_persistence_tables.py")
+    H, M = md.Hf.shape[0], md.M
+    rng = np.random.default_rng(seed)
+    T = np.full((K, M), H, np.int16)
+    Lc = np.linalg.cholesky(corr_matrix(D, par) + 1e-9 * np.eye(M))
+    a = np.sqrt(1 - phi * phi)
+    for Hc, sig in ((md.Hf, md.sig_f), (md.Ho, md.sig_o)):
+        dH = np.diff(np.vstack([np.zeros((1, M)), Hc]), axis=0)
+        mult = np.exp(sig * rng.standard_normal(K) - sig * sig / 2) if use_sigma else np.ones(K)
+        alive = np.ones((K, M), bool)
+        Z = (Lc @ rng.standard_normal((M, K))).T
+        G = rng.standard_normal(K)
+        for t in range(H):
+            if t > 0:
+                Z = phi * Z + a * (Lc @ rng.standard_normal((M, K))).T
+                G = phi * G + a * rng.standard_normal(K)
+            if np.isfinite(nu):
+                U = stdtr(nu, Z / np.sqrt(m130b.w_of_g(G, nu))[:, None])
+            else:
+                U = ndtr(Z)
+            q = 1 - np.exp(-mult[:, None] * dH[t][None, :])
+            qt = m130b.inflate(q, t, ratio)
+            ev = alive & (U > 1 - qt)
             T[ev & (T > t)] = t
             alive &= ~ev
     return T
@@ -123,6 +158,9 @@ CONFIGS = {   # tag: (engine, copula, phi, shared multiplier)
     "g_phi09": ("single", "g", 0.9, True),
     "g_phi1": ("single", "g", 1.0, True),
     "t_phi1": ("single", "t", 1.0, True),
+    # year by year with persistent shocks (script 130b); the nodes of the posterior of phi (script 140)
+    **{f"t_phi{p:g}_ann": ("persist", "t", p, True) for p in (0.3, 0.5, 0.7, 0.8, 0.9, 0.95)},
+    "g_phi0.9_ann": ("persist", "g", 0.9, True),
 }
 
 
@@ -142,6 +180,9 @@ def main(tags):
             T = independent(md)
         elif eng == "annual":
             T = year_by_year(md, D, nu, par, sig)
+        elif eng == "persist":
+            m130b = _load("m130b", "130b_persistence_tables.py")
+            T = year_by_year_persistent(md, D, nu, par, sig, phi, m130b.table(np.load(m130b.OUT), nu, phi))
         else:
             if tables is None:
                 tables = {p: m90.m88.transfer_table(p) for p in (0.0, 0.9, 1.0)}

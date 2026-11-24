@@ -12,9 +12,10 @@ import numpy as np
 import fig_ms_style as S
 plt = S.plt
 
-CONF = [("t_phi0", "$t$, $\\phi$ = 0, shared (main)"), ("t_phi0_nosig", "$t$, $\\phi$ = 0, not shared"),
-        ("t_phi1", "$t$, $\\phi$ = 1, shared"), ("g_phi1", "Gaussian, $\\phi$ = 1, shared"),
-        ("g_phi09", "Gaussian, $\\phi$ = 0.9, shared"), ("g_phi0", "Gaussian, $\\phi$ = 0, shared"),
+CONF = [("t_phi0", "$t$, $\\phi$ = 0, shared (main)"), ("t_post", "$t$, posterior $\\phi$, shared"),
+        ("t_phi0.9_ann", "$t$, $\\phi$ = 0.9, shared"), ("t_phi0_nosig", "$t$, $\\phi$ = 0, not shared"),
+        ("t_phi1", "$t$, $\\phi$ = 1, shared, single draw"), ("g_phi0.9_ann", "Gaussian, $\\phi$ = 0.9, shared"),
+        ("g_phi1", "Gaussian, $\\phi$ = 1, shared, single draw"), ("g_phi0", "Gaussian, $\\phi$ = 0, shared"),
         ("g_phi0_single", "Gaussian, $\\phi$ = 0, shared, single draw"),
         ("g_phi0_nosig", "Gaussian, $\\phi$ = 0, not shared"), ("indep", "Independent cells")]
 
