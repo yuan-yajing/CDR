@@ -48,8 +48,11 @@ def losses(T, dl, H, tau_g=28.0):
 def uniform_metrics(Lc, Lk, binf, sd_ind=None):
     M = Lc.shape[1]
     out = {}
-    for unit, L, full in (("cool", Lc.sum(1), M * binf), ("carb", Lk.sum(1), M * (1 - np.exp(-100 / 28.0)))):
+    for unit, Lm, full in (("cool", Lc, M * binf), ("carb", Lk, M * (1 - np.exp(-100 / 28.0)))):
+        L = Lm.sum(1)
         mu, sd = L.mean(), L.std()
+        s_cell = Lm.std(0)
+        Mw = s_cell.sum() ** 2 / np.sum(s_cell ** 2)   # weighted number of projects, (sum s_m)^2 / sum s_m^2
         r = dict(EL=mu / full, sd=sd / full, var={b: np.quantile(L, b) / full for b in BETAS},
                  cvar={b: cvar(L, b) / full for b in BETAS},
                  buf_EL=np.array([np.quantile(L, 1 - c) / mu for c in CGRID]),
@@ -58,7 +61,8 @@ def uniform_metrics(Lc, Lk, binf, sd_ind=None):
         r["alpha"] = np.array([Dv.mean() / np.quantile(Dv, c) for c in CGRID])
         if sd_ind is not None:
             r["sd_ratio"] = sd / sd_ind[unit]
-            r["meff"] = M * (sd_ind[unit] / sd) ** 2
+            r["meff"] = Mw * (sd_ind[unit] / sd) ** 2   # M_eff = M_w Var_perp / Var (loss scale)
+        r["Mw"] = Mw
         out[unit] = r
     return out
 
@@ -87,6 +91,7 @@ def main(tags):
                 save[f"{tag}_{unit}_{k}"] = r[k]
             save[f"{tag}_{unit}_scal"] = np.array([r["EL"], r["sd"], r.get("sd_ratio", 1.0), r.get("meff", np.nan),
                                                    *[r["var"][b] for b in BETAS], *[r["cvar"][b] for b in BETAS]])
+            save[f"{tag}_{unit}_Mw"] = np.float64(r["Mw"])
         save[f"{tag}_Lc_total"] = Lc.sum(1).astype(np.float32)
         save[f"{tag}_Lk_total"] = Lk.sum(1).astype(np.float32)
         # optima (skip for the check configuration)
