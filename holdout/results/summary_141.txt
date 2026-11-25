@@ -1,0 +1,25 @@
+141 locked holdout test: scores of the registered forecasts
+
+A California: observed 508.3 (10^3 acres, CAL FIRE perimeters, all land), year 2025
+    lognormal        reserve     2530.8  covered yes  QS     101.12  CRPS     142.88  CRPS / proportional  0.27
+    lognormal+trend  reserve     3977.9  covered yes  QS     173.48  CRPS     344.97  CRPS / proportional  0.66
+    empirical        reserve     2326.8  covered yes  QS      90.92  CRPS     156.26  CRPS / proportional  0.30
+    proportional     reserve     1029.4  covered yes  QS      26.05  CRPS     521.01  CRPS / proportional  1.00
+
+B Australia: observation not available (australia_fy2024.json)
+
+C cell-level events, test years [np.int64(2023), np.int64(2024), np.int64(2025)], 1803 cells; base rate 0.0958 (training 0.0896); by year 2023: 0.1015, 2024: 0.1131, 2025: 0.0727
+    forecast               Brier   skill      95% interval  reliab.   resol.  mean p
+    p_climatology        0.08663  +0.000 [+0.000, +0.000]  0.00004  0.00000  0.0896
+    p_shrunk             0.08743  -0.009 [-0.034, +0.014]  0.00333  0.00335  0.0896
+    p_cox                0.08726  -0.007 [-0.032, +0.015]  0.00407  0.00375  0.0889
+      reliability (mean forecast, observed frequency, n): 0.001 0.000 540; 0.003 0.007 540; 0.012 0.029 543; 0.026 0.072 540; 0.043 0.117 540; 0.066 0.106 540; 0.098 0.157 543; 0.140 0.169 540; 0.196 0.156 540; 0.304 0.145 543
+    p_acr_calibrated     0.08552  +0.013 [+0.006, +0.020]  0.00113  0.00244  0.0896
+    P(skill of Cox > skill of calibrated ACR) over bootstrap resamples: 0.041
+    consistency of the new loss version with the article's for 2001-2022: event agreement 1.0000, correlation of the regional series 1.000
+
+D pilot regional loss (% of canopy): observed 2023: 0.51, 2024: 2.42, 2025: 0.93
+    spatial_cox_floor  reserves 3.11, 3.11, 3.11  covered 3/3  mean QS 0.091
+    spatial_cox_only   reserves 2.55, 2.55, 2.55  covered 3/3  mean QS 0.063
+    lognormal          reserves 2.67, 2.67, 2.67  covered 3/3  mean QS 0.069
+    proportional       reserves 1.13, 1.13, 1.13  covered 2/3  mean QS 0.421

@@ -1,0 +1,11 @@
+141d exploratory (post hoc, not registered): test C by cumulative natural loss 2001-2022
+
+  cumulative loss (share of the canopy of 2000): median 0.033, 75% 0.287, 90% 0.675
+
+  cumulative loss   cells Cox mean p  observed skill Cox skill ACR
+  0.00-0.05           983      0.025     0.044    +0.070    +0.014
+  0.05-0.15           222      0.093     0.189    -0.012    +0.009
+  0.15-0.30           157      0.145     0.174    +0.039    +0.017
+  0.30-10.00           441      0.210     0.135    -0.089    +0.013
+
+  event frequency by state, 2023-2025 against 2001-2022: CA: 0.117 vs 0.126, OR: 0.096 vs 0.070, WA: 0.069 vs 0.066

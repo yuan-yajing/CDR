@@ -1,0 +1,6 @@
+{
+ "test": "B",
+ "status": "not scored: holdout observation not available",
+ "reason": "Historical Bushfire Boundaries Version 2.0 (data.gov.au, metadata of 9 January 2026; 310,640 perimeters) has ignition dates up to 2023 only (1,801 perimeters with ignition in 2023, none in 2024 or 2025), so fire year 2024 (July 2024 - June 2025) is not covered. Its fire year 2023 total in the forest cells (4,740 km2) is also far below that of the 2024 V3 release used in the article (24,312 km2), so the newer release is not a continuation of the article's record. The check was made on record counts by ignition year; no burned area of fire year 2024 was computed.",
+ "next": "score when a release covering fire year 2024 is published"
+}
