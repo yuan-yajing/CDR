@@ -6,7 +6,7 @@ b  median albedo offset of the cells of each region, range from the minimum and 
    share of cells with a >= 1
 c  share of the net cooling from afforestation by region in the two-measure optimum: uniform (reference), the same
    cooling everywhere, albedo only, carbon density only, both (main), both with the minimum / maximum kernel
-Inputs: out/wu/multi_region_albedo.npz, out/wu/gee_global_8km.nc, GISCO country polygons
+Inputs: out/wu/multi_region_albedo_t.npz (script 146), out/wu/gee_global_8km.nc, GISCO country polygons
 """
 import numpy as np
 from matplotlib.colors import TwoSlopeNorm
@@ -21,7 +21,7 @@ ROWS = [("117 主口径（不随地点变）", "Same cooling everywhere"), ("只
 
 
 def main():
-    z = np.load("out/wu/multi_region_albedo.npz")
+    z = np.load("out/wu/multi_region_albedo_t.npz")
     names = list(z["names"])
     w = z["k"] * (1 - z["a"])
     polys = world()

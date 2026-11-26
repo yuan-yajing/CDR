@@ -1,10 +1,10 @@
 """Extended Data Figure 8 - Spatially differentiated buffer contributions against the ACR tool (redraw of
-res_07_marginal_buffer). Uniform afforestation on the 1,803 pilot cells, SSP3-7.0, phi = 0.9 + sigma, carbon units.
+res_07_marginal_buffer). Uniform afforestation on the 1,803 pilot cells, SSP3-7.0, t(0, sigma) (12,000 scenarios), carbon units.
 a  expected loss of each cell by 2120 (% of credited carbon)
-b  marginal buffer contribution dPhi*/du at c_b/c_u = 0.10 from 12,000 scenarios
+b  marginal buffer contribution at c_b/c_u = 0.10 (ALLOC: normal form mu + z Cov/sd, or the Euler allocation near the quantile)
 c  ACR v2.0 buffer rate of each cell (hydrologic risk at the lower end, 0 %)
 d  b against c, cell by cell, by state; dashed: equal contributions
-Inputs: out/wu/fig_results.npz (fig_results_compute.py), census state boundaries
+Inputs: out/wu/fig_results_t.npz (142), census state boundaries
 """
 import numpy as np
 import pyogrio
@@ -15,6 +15,7 @@ import fig_ms_style as S
 plt = S.plt
 MM = S.MM
 FH = 98
+ALLOC = "eul"
 
 
 def states():
@@ -54,8 +55,8 @@ def mapax(ax, Z, v, norm, polys, ylabels):
 
 
 def main():
-    Z = np.load("out/wu/fig_results.npz")
-    mu, mb, acr = Z["mu_phi09s_k"] * 100, Z["mb_phi09s_k"] * 100, Z["acr_lo"]
+    Z = np.load("out/wu/fig_results_t.npz")
+    mu, mb, acr = Z["mu_t0_k"] * 100, Z[f"{ALLOC}_t0_k"] * 100, Z["acr_lo"]
     polys = states()
     fig = plt.figure(figsize=(S.W2, FH * MM))
     fa = lambda l, b, w, h: fig.add_axes([l / 183, b / FH, w / 183, h / FH])
@@ -92,7 +93,7 @@ def main():
     S.save(fig, "ED_Fig8", raster=True)
     print("corr", np.corrcoef(acr, mb)[0, 1], "median mb", np.median(mb), "median acr", np.median(acr),
           "share mb>acr", (mb > acr).mean(), "share mu>acr", (mu > acr).mean())
-    print("corr mb euler", np.corrcoef(mb, Z["eul_phi09s_k"])[0, 1], "median mb-mu", np.median(mb - mu),
+    print("corr mb euler", np.corrcoef(Z["mb_t0_k"], Z["eul_t0_k"])[0, 1], "median mb-mu", np.median(mb - mu),
           "indep", np.median(Z["mb_ind_k"] - Z["mu_ind_k"]) * 100)
     for k in range(3):
         print(k, "acr mean", acr[st == k].mean(), "mu mean", mu[st == k].mean())

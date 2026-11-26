@@ -158,6 +158,10 @@ CONFIGS = {   # tag: (engine, copula, phi, shared multiplier)
     "g_phi09": ("single", "g", 0.9, True),
     "g_phi1": ("single", "g", 1.0, True),
     "t_phi1": ("single", "t", 1.0, True),
+    # larger sets of the main case and of the independent reference (marginal contributions, term structure,
+    # attainable confidence; script 142)
+    "t_phi0_k12": ("annual", "t", 0.0, True, 12000),
+    "indep_k12": ("indep", None, None, False, 12000),
     # year by year with persistent shocks (script 130b); the nodes of the posterior of phi (script 140)
     **{f"t_phi{p:g}_ann": ("persist", "t", p, True) for p in (0.3, 0.5, 0.7, 0.8, 0.9, 0.95)},
     "g_phi0.9_ann": ("persist", "g", 0.9, True),
@@ -172,14 +176,16 @@ def main(tags):
     f = fitted()
     tables = None
     for tag in tags:
-        eng, cop, phi, sig = CONFIGS[tag]
+        eng, cop, phi, sig = CONFIGS[tag][:4]
+        kk = CONFIGS[tag][4] if len(CONFIGS[tag]) > 4 else K
+        sd = SEED if kk == K else SEED + 12
         t0 = time.time()
         nu = f["nu"] if cop == "t" else np.inf
         par = f["t"] if cop == "t" else f["g"]
         if eng == "indep":
-            T = independent(md)
+            T = independent(md, K=kk, seed=sd)
         elif eng == "annual":
-            T = year_by_year(md, D, nu, par, sig)
+            T = year_by_year(md, D, nu, par, sig, K=kk, seed=sd)
         elif eng == "persist":
             m130b = _load("m130b", "130b_persistence_tables.py")
             T = year_by_year_persistent(md, D, nu, par, sig, phi, m130b.table(np.load(m130b.OUT), nu, phi))

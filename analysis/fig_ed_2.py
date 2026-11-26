@@ -5,7 +5,7 @@ b  buffer at c_b/c_u = 0.10 for uniform afforestation, share of its no-reversal 
    the part above it: each region alone, the sum of the five, the five pooled
 c  share of the afforestation units by region: uniform, two- and six-measure optima, two measures with equal hazard
 d  pooled buffer / sum of regional buffers (total and part above the expected loss) in the sensitivity settings
-Inputs: out/wu/multi_region.npz, out/summary_116.txt, out/wu/gee_global_8km.nc, GISCO country polygons
+Inputs: out/wu/multi_region_t.npz, out/summary_144.txt (script 144: t copula year by year), out/wu/gee_global_8km.nc, GISCO polygons
 The cell-map and share-bar helpers here are reused by fig_ed_3.py and fig_ed_4.py.
 """
 import numpy as np
@@ -48,7 +48,7 @@ def section3(lines):
 
 def parse116():
     """As fig_results_d.parse: optimum shares by region and the sensitivity rows of summary_116."""
-    S_ = read("116")
+    S_ = read("144")
     opt = {}
     for l in S_:
         for key in ("两措施，五区合并", "六措施，五区合并"):
@@ -128,7 +128,7 @@ class Layout:
 
 
 def main():
-    z = np.load("out/wu/multi_region.npz")
+    z = np.load("out/wu/multi_region_t.npz")
     opt, var = parse116()
     polys = world()
     forest = forest_layer()
@@ -174,7 +174,7 @@ def main():
     ax = L.axes(151.0, yb, 30.0, hb)
     order = [("κ = 0（共同倍增因子跨区独立）", "$\\kappa$ = 0"), ("主口径（κ 取 115a）", "$\\kappa$ estimated (main)"),
              ("κ = 1（跨区完全共享）", "$\\kappa$ = 1"), ("σ = 0（没有气候响应不确定性）", "$\\sigma$ = 0"),
-             ("跨区年度相关取 115b 点估计", "Annual $\\rho$ across regions"), ("φ = 0", "$\\phi$ = 0"), ("φ = 1", "$\\phi$ = 1"),
+             ("跨区年度相关取 115b 点估计", "Annual $\\rho$ across regions"), ("φ = 0.9（逐年，阈值标定）", "$\\phi$ = 0.9"),
              ("野火下限 0（只收缩）", "No fire floor"), ("野火下限 1 × 群区均值", "Fire floor at the mean"),
              ("各区危险率缩放到同一均值", "Equal hazard levels")]
     order = [(k, v) for k, v in order if k in var]

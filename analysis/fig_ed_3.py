@@ -6,7 +6,7 @@ b  buffer at c_b/c_u = 0.10 for uniform afforestation, share of its no-reversal 
    conversion: each region alone, the sum of the five, the five pooled
 c  share of the afforestation units of the two-measure optimum by region: uniform (reference), without land use,
    with land use (main), uncalibrated LUH2, observed conversion level of each cell
-Inputs: out/wu/multi_region_lu.npz, out/summary_117.txt, out/wu/gee_global_8km.nc, GISCO country polygons
+Inputs: out/wu/multi_region_lu_t.npz, out/summary_145.txt (script 145), out/wu/gee_global_8km.nc, GISCO country polygons
 """
 import os
 import numpy as np
@@ -17,8 +17,8 @@ from fig_ed_2 import (REGIONS, Layout, MAP_EXT, cell_map, forest_layer, read, re
                       shares)
 plt = S.plt
 
-NPZ = os.environ.get("FIG117_NPZ", "out/wu/multi_region_lu.npz")
-SUM = os.environ.get("FIG117_SUM", "117")
+NPZ = os.environ.get("FIG117_NPZ", "out/wu/multi_region_lu_t.npz")
+SUM = os.environ.get("FIG117_SUM", "145")
 
 
 def parse117():
@@ -68,7 +68,7 @@ def main():
     L.label(ax, "b", 1.0)
     # c: afforestation by region
     ax = L.axes(116.0, yb, 65.0, hb)
-    rows = [("Uniform", [0.2] * 5), ("Without land use", var["无土地利用（116 主口径）"]),
+    rows = [("Uniform", [0.2] * 5), ("Without land use", var["无土地利用（144 主口径）"]),
             ("With land use (main)", var[main_key]), ("Uncalibrated LUH2", var["未标定（原始 LUH2）"]),
             ("Observed conversion level", var["水平取格点观测"])]
     share_bars(ax, rows)

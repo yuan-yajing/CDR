@@ -5,7 +5,7 @@ a  share of the expected loss from disturbance other than fire for the two-measu
 b  attainable confidence ceiling eta_max (Theorem reversal-ceiling) for afforestation alone over portfolios of decreasing
    extent, with independent and with correlated (phi = 0.9 + sigma) reversals; dashed line: ceiling without reversal
    risk (0.78); numbers: reduction by correlation (shown where >= 0.004)
-Inputs: out/summary_97.txt (97)
+Inputs: out/summary_142.txt (142; the H3b and H6 parts of script 97 in t(0, sigma))
 """
 import re
 import numpy as np
@@ -31,7 +31,7 @@ def section(lines, start, stop=None):
 
 
 def main():
-    s97 = read("97")
+    s97 = read("142")
     h3b = [nums(l) for l in section(s97, "H3b", "  （") if l.strip() and l.split()[0].isdigit()]
     h6 = np.array([nums(l)[-6:] for l in section(s97, "H6", "读法") if "│" in l and not l.strip().startswith("组合")])
     fig = plt.figure(figsize=(S.W15, 58 * S.MM))
