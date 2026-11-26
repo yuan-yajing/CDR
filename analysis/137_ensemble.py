@@ -4,8 +4,8 @@ Each member draws, independently,
   dependence      t-copula nu from the year-bootstrap distribution of script 130 (Gaussian when the bootstrap
                   picks nu = inf), the correlation parameters fitted for that nu;
   persistence     phi from the posterior of script 140 (year-by-year engine with persistent shocks, script 130b);
-  climate response sigma_fire ~ U(0.19, 0.53) and sigma_other ~ U(0.23, 0.46) (the across-model ranges of
-                  scripts 86 and 87 over regions), and the SSP3-7.0 multipliers of the pilot;
+  climate response sigma_fire ~ U(0.19, 0.53) and sigma_other ~ U(0.25, 0.49) (the across-model ranges over
+                  the five continental regions under SSP3-7.0, script 115a), and the SSP3-7.0 multipliers of the pilot;
   costs           unit costs ~ U(IPCC AR6 range) for afforestation (lower end 5), soil carbon (negative costs
                   of the range set to 1, i.e. deployed to capacity), biochar, BECCS, DACCS;
                   wood products ~ U(30, 90) (no assessed range; base paper 60);
@@ -68,7 +68,7 @@ def member(k):
     nu = float(rng.choice(z["nu_boot"]))
     kk = int(np.flatnonzero((z["nus"] == nu) | (np.isinf(z["nus"]) & np.isinf(nu)))[0])
     par = dict(zip(("a1", "l1", "a2", "l2"), g["m130"].rho_of(z["theta"][kk], np.array([1.0]))[1]))
-    sf, so = rng.uniform(0.19, 0.53), rng.uniform(0.23, 0.46)
+    sf, so = rng.uniform(0.19, 0.53), rng.uniform(0.25, 0.49)
     cost = {key: rng.uniform(*r) for key, r in RANGES.items()}
     capmul = float(np.exp(rng.uniform(np.log(0.5), np.log(2.0))))
     gam = rng.uniform(1.2, 2.0)
