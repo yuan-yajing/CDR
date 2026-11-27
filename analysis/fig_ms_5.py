@@ -6,7 +6,7 @@ a, b  retrospective buffer test: annual burned area (bars) in California (all la
 c     coverage of the 95 % buffers with Clopper-Pearson 95 % intervals
 d     continuous ranked probability score relative to the protocol proxy (lower is better)
 e     reliability of annual cell-level event forecasts on the pilot cells (fit 2001-2015, test 2016-2022)
-Inputs: out/wu/validation_scores.npz (136)
+Inputs: out/wu/validation_scores.npz (136), out/wu/effis_retro.npz (154: Mediterranean forests, five countries)
 """
 import numpy as np
 import fig_ms_style as S
@@ -39,8 +39,12 @@ def series(ax, v, reg, key, unit):
     S.label(ax, key, x=-0.07, y=1.16)
 
 
+REGS = (("California", -0.25), ("Australia", 0.0), ("Mediterranean", 0.25))
+
+
 def main():
     v = np.load("out/wu/validation_scores.npz")
+    vm = np.load("out/wu/effis_retro.npz")
     fig = plt.figure(figsize=(S.W2, 120 * S.MM))
     gs = fig.add_gridspec(2, 1, height_ratios=(1, 1.05), hspace=0.5, left=0.07, right=0.99, top=0.9, bottom=0.08)
     top = gs[0].subgridspec(1, 2, wspace=0.18)
@@ -49,12 +53,13 @@ def main():
     bot = gs[1].subgridspec(1, 3, wspace=0.42, width_ratios=(1, 1, 1.05))
     # c coverage
     ax = fig.add_subplot(bot[0])
-    for j, (reg, off) in enumerate((("California", -0.17), ("Australia", 0.17))):
+    for j, (reg, off) in enumerate(REGS):
+        src = vm if reg == "Mediterranean" else v
         for k, (m, lab, col, mk) in enumerate(METH):
-            c = v[f"{reg}_{m}_cover"]
+            c = src[f"{reg}_{m}_cover"]
             p, lo, hi = c[0] / c[1], c[2], c[3]
             ax.errorbar(k + off, p, yerr=[[p - lo], [hi - p]], fmt=mk, color=col, ms=3.4, lw=0.8, capsize=1.6,
-                        mfc=col if j == 0 else "white")
+                        mfc=col if j != 1 else "white", fillstyle="left" if j == 2 else "full")
     ax.axhline(0.95, color=S.INK, lw=0.6, ls=(0, (3, 2)))
     ax.text(3.45, 0.955, "nominal 0.95", fontsize=5.4, ha="right", va="bottom", color=S.INK2)
     ax.set_xticks(range(4)); ax.set_xticklabels(["Lognormal", "Lognormal\n+ trend", "Empirical", "Protocol\nproxy"], fontsize=5.8)
@@ -62,15 +67,18 @@ def main():
     ax.set_ylabel("Share of test years covered")
     ax.plot([], [], "s", color=S.INK2, ms=3.2, label="California (filled)")
     ax.plot([], [], "s", color=S.INK2, mfc="white", ms=3.2, label="Australia (open)")
+    ax.plot([], [], "s", color=S.INK2, fillstyle="left", ms=3.2, label="Mediterranean (half, hatched)")
     ax.legend(loc="lower left", fontsize=5.6)
     S.label(ax, "c", x=-0.3)
     # d CRPS relative to proxy
     ax = fig.add_subplot(bot[1])
-    for j, (reg, off) in enumerate((("California", -0.17), ("Australia", 0.17))):
-        base = v[f"{reg}_proportional_crps"].mean()
+    for j, (reg, off) in enumerate(REGS):
+        src = vm if reg == "Mediterranean" else v
+        base = src[f"{reg}_proportional_crps"].mean()
         for k, (m, lab, col, mk) in enumerate(METH[:3]):
-            val = v[f"{reg}_{m}_crps"].mean() / base
-            ax.bar(k + off, val, width=0.32, color=col if j == 0 else "white", edgecolor=col, lw=0.8, zorder=2)
+            val = src[f"{reg}_{m}_crps"].mean() / base
+            ax.bar(k + off, val, width=0.24, color=col if j == 0 else "white", edgecolor=col, lw=0.8, zorder=2,
+                   hatch="//////" if j == 2 else None)
     ax.axhline(1.0, color=S.INK, lw=0.6, ls=(0, (3, 2)))
     ax.text(2.45, 1.01, "protocol proxy", fontsize=5.4, ha="right", va="bottom", color=S.INK2)
     ax.set_xticks(range(3)); ax.set_xticklabels(["Lognormal", "Lognormal\n+ trend", "Empirical"], fontsize=5.8)
