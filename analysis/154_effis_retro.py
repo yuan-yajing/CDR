@@ -11,7 +11,8 @@ so the test years are 2010-2025. Methods and scores are those of script 136, par
 buffer), lognormal with a log-linear trend, empirical, and 1.18 x the historical mean; coverage with a
 Clopper-Pearson interval, quantile score at 0.95, CRPS. The test is run for the five countries together and for each
 country; the country-years are pooled with an interval from resampling whole years, which the countries share.
-Output: out/summary_154.txt, out/wu/effis_retro.npz (keys as validation_scores.npz: Mediterranean_<method>_cover etc.)
+Output: out/summary_154.txt, out/wu/effis_retro.npz (keys as validation_scores.npz: Mediterranean_<method>_cover etc.;
+        each country: Med_<country>_<method>_q, _cover, Med_<country>_years, _y)
 """
 import importlib.util as ilu
 import numpy as np
@@ -62,8 +63,13 @@ def run(m136, years, S, L, save, tag):
                 save[f"Mediterranean_{m}_cover"] = np.array([r["cover"], r["n"], *r["ci"]])
             elif name != "Five countries":
                 pooled.setdefault(m, []).append((np.asarray(yt <= np.asarray(r["q"]), float), r["crps"], out["proportional"]["crps"]))
+                if tag == "main":
+                    save[f"Med_{name}_{m}_q"] = r["q"]
+                    save[f"Med_{name}_{m}_cover"] = np.array([r["cover"], r["n"], *r["ci"]])
         if name == "Five countries" and tag == "main":
             save["Mediterranean_years"], save["Mediterranean_y"] = ty, yt
+        elif tag == "main":
+            save[f"Med_{name}_years"], save[f"Med_{name}_y"] = ty, yt
         L.append("")
     rng = np.random.default_rng(154)
     L.append("  pooled over the five countries (country-years; interval from resampling whole test years)")
